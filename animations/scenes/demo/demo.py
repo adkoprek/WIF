@@ -25,6 +25,7 @@ _CONSTRAINTS = [
 ]
 
 class Demo(Scene):
+
     labels = VGroup()
 
     def construct(self):
