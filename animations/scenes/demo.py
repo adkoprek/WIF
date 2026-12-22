@@ -24,7 +24,7 @@ _CONSTRAINTS = [
     }
 ]
 
-class LinearOptimization(Scene):
+class Demo(Scene):
     labels = VGroup()
 
     def construct(self):
