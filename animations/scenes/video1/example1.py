@@ -136,7 +136,7 @@ class Example1(Scene):
         self.play(graph.highlight_line(2))
         self.wait(1)
 
-        self.play(graph.highlight_line(3))
+        self.play(graph.highlight_line(1))
         self.wait(1)
 
     def create_con_table(self):
