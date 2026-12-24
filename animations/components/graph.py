@@ -55,6 +55,7 @@ class Graph(VGroup):
             radius=radius,
         ).set_z_index(5)
         self.point.append(dot)
+        self.add(dot)
 
         if scale_factor != 1:
             base_dot = dot.copy()

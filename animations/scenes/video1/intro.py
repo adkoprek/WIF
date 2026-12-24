@@ -30,13 +30,9 @@ class Intro(Scene):
         title = Title("Lineare Optimierung")
 
         tanim(self, LaggedStart(*[Create(icon) for icon in icons], lag_ratio=1.5))
-        self.wait(1)
         tanim(self, FadeOut(icons[1:4]))
-        self.wait(1)
         tanim(self, *[Create(product) for product in products])
-        self.wait(1)
         tanim(self, *[Create(slider) for slider in sliders])
-        self.wait(1)
         tanim(
             self,
             sliders[0].animate_keyframes(slider_keyframes[0]),
@@ -44,14 +40,11 @@ class Intro(Scene):
             sliders[2].animate_keyframes(slider_keyframes[2]),
             run_time=2,
         )
-        self.wait(1)
         tanim(self, FadeOut(icons[0]), FadeOut(sliders), FadeOut(products))
-        self.wait(1)
+        tanim(self, Create(title))
         for _ in range(len(events)):
             tanim(self, timeline.show_next())
-            self.wait(1)
-        tanim(self, Create(title))
-        self.wait(1)
+        tanim(self, FadeOut(timeline))
 
     def construct_iconts(self):
         icons = VGroup(

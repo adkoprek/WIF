@@ -11,11 +11,13 @@ class Exceptions(Scene):
     def construct(self):
         title = Title("Sonderfälle")
 
+        graph = self.construct_parallel_graph()
         tanim(self, Create(title))
-        self.show_parallel()
-        self.show_errors()
+        self.show_parallel(graph)
+        graphs = self.show_errors()
+        tanim(self, FadeOut(graphs), FadeOut(title))
 
-    def show_parallel(self):
+    def construct_parallel_graph(self):
         graph = build_static_graph(
             Example1Graph.LINES,
             Example1Graph.EQUATION_COLORS,
@@ -30,6 +32,9 @@ class Exceptions(Scene):
         )
 
         self.add(graph)
+        return graph
+
+    def show_parallel(self, graph):
         tanim(self, graph.animate_objective(a=21.25, b=21.25))
         tanim(
             self,
@@ -45,13 +50,13 @@ class Exceptions(Scene):
         tanim(self, FadeOut(graph))
 
     def show_errors(self):
-        unbounded_graph = build_static_graph(UnboundedGraph.LINES)
-        infeasible_graph = build_static_graph(InfeasibleGraph.LINES)
+        unbounded_graph = build_static_graph(UnboundedGraph.LINES, ticks=0)
+        infeasible_graph = build_static_graph(InfeasibleGraph.LINES, ticks=0)
         unbounded_graph.scale(0.5)
         infeasible_graph.scale(0.5)
 
         graphs = VGroup(unbounded_graph, infeasible_graph).arrange(
-            RIGHT, buff=0.5
+            RIGHT, buff=1
         ).move_to(DOWN * 0.3)
 
         unbounded_label = MathTex(
@@ -63,11 +68,7 @@ class Exceptions(Scene):
             font_size=32,
         ).next_to(infeasible_graph, DOWN, buff=0.5)
 
-        tanim(
-            self,
-            Create(unbounded_graph),
-            FadeIn(unbounded_label),
-        )
+        tanim(self, Create(unbounded_graph), FadeIn(unbounded_label))
         tanim(
             self,
             unbounded_graph.create_arrow(
@@ -78,8 +79,6 @@ class Exceptions(Scene):
             ),
         )
 
-        tanim(
-            self,
-            Create(infeasible_graph),
-            FadeIn(infeasible_label),
-        )
+        tanim(self, Create(infeasible_graph), FadeIn(infeasible_label))
+
+        return VGroup(graphs, unbounded_label, infeasible_label)

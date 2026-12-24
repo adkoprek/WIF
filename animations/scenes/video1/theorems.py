@@ -26,6 +26,7 @@ class Theorems(Scene):
         tanim(self, *[graph.create_point(corner) for corner in Example1Graph.CORNERS])
         tanim(self, Create(theorem))
         tanim(self, Create(min_max_theorem))
+        tanim(self, FadeOut(theorem), FadeOut(min_max_theorem))
 
     def create_theorem(self):
         return MathTex(

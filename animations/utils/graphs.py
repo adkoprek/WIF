@@ -8,11 +8,11 @@ def build_static_graph(
     line_colors=None,
     feasible_vertices=None,
     objective=None,
-    *,
     edge=None,
     buff=0.8,
     x_range=None,
     y_range=None,
+    **kwargs
 ):
     """Build a graph with its persistent objects, without playing animations."""
     inequalities = list(inequalities)
@@ -21,6 +21,7 @@ def build_static_graph(
         inequalities,
         x_range=x_range,
         y_range=y_range,
+        **kwargs
     )
     if edge is not None:
         graph.to_edge(edge, buff=buff)

@@ -14,7 +14,8 @@ class Basics(Scene):
         self.add(title)
         problem = self.show_example_problem()
         self.show_linearity(problem)
-        self.show_feasible_region(problem)
+        graph = self.show_feasible_region(problem)
+        tanim(self, FadeOut(problem), FadeOut(title), FadeOut(graph))
 
     def show_example_problem(self):
         variables = MathTex(r"x_1,x_2\in\mathbb{R}", font_size=34)
@@ -73,3 +74,5 @@ class Basics(Scene):
         tanim(self, graph.highlight_feasible_region(BasicsGraph.CORNERS))
         tanim(self, graph.create_point(BasicsGraph.START_POINT, color=YELLOW))
         tanim(self, graph.animate_point(0, BasicsGraph.OPTIMUM), run_time=2)
+
+        return graph
