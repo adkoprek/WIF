@@ -117,7 +117,7 @@ class Example1(Scene):
         self.play(ad4, sol_table.create_next_row())
         self.wait(1)
 
-        _, ad5 = graph.construct_point((75, 125), scale_factor=1.5)
+        d5, ad5 = graph.construct_point((75, 125), scale_factor=1.5)
         self.play(ad5, sol_table.create_next_row())
         self.wait(1)
 
@@ -137,6 +137,23 @@ class Example1(Scene):
         self.wait(1)
 
         self.play(graph.highlight_line(1))
+        self.wait(1)
+
+        self.play(FadeOut(sol_table))
+        self.wait(1)
+
+        self.play(ad1, ad2, ad3, ad4, ad5)
+        self.wait(1)
+
+        theorem = self.create_theorem()
+        self.play(Create(theorem))
+        self.wait(1)
+
+        min_max_theorem = self.create_min_max_theorem(theorem)
+        self.play(Create(min_max_theorem))
+        self.wait(1)
+
+        self.play(FadeOut(theorem), FadeOut(min_max_theorem), FadeOut(graph), FadeOut(d1), FadeOut(d2), FadeOut(d3), FadeOut(d4), FadeOut(d5))
         self.wait(1)
 
     def create_con_table(self):
@@ -227,3 +244,15 @@ class Example1(Scene):
         ])
 
         return objective
+
+    def create_theorem(self):
+        return MathTex(
+            r"\text{Existiert eine optimale Lösung } \\ \implies \text{ befindet sich in einer Ecke}",
+            font_size=36
+        ).to_edge(RIGHT, buff=2).to_edge(UP, buff=1)
+
+    def create_min_max_theorem(self, anchor):
+        return MathTex(
+            r"\min f = - \max -f",
+            font_size=36
+        ).next_to(anchor, DOWN, buff=1)
