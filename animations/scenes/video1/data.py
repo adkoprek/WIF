@@ -1,6 +1,18 @@
 from animations.config import C1, C2, C3, C4
 
 
+class BasicsGraph:
+    EQUATION_COLORS = [C1, C2]
+
+    LINES = [
+        ((0, 4), (8, 0), "<="),
+        ((0, 6), (4, 0), "<="),
+    ]
+
+    CORNERS = [(0, 0), (4, 0), (2, 3), (0, 4)]
+    START_POINT = (1, 1)
+    OPTIMUM = (2, 3)
+
 class Example1Graph:
     EQUATION_COLORS = [C1, C2, C3, C4]
 
@@ -17,13 +29,11 @@ class Example1Graph:
     OBJECTIVE_MAX = 4250
     OBJECTIVE_COLOR = EQUATION_COLORS[3]
 
-
 class InfeasibleGraph:
     LINES = [
         ((0, 2), (2, 0), "<="),
         ((0, 5), (5, 0), ">="),
     ]
-
 
 class UnboundedGraph:
     LINES = [((0, 0), (5, 5), "<=")]

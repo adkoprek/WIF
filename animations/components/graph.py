@@ -71,6 +71,11 @@ class Graph(VGroup):
 
         return Create(dot)
 
+    def animate_point(self, index, point):
+        """Return an animation moving a previously created point."""
+        dot = self.point[index]
+        return dot.animate.move_to(self._axes.c2p(*point))
+
     def highlight_shape(self, vertices, color=WHITE, opacity=0.4):
         """Return an animation highlighting a polygon in graph coordinates."""
         shape = Polygon(
