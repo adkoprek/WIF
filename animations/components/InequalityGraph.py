@@ -9,10 +9,16 @@ class InequalityGraph(VGroup):
 
     lines: list[VMobject]
     objective_line: VMobject | None
+    shades: list[Polygon]
     feasible_region: Polygon | None
     point: list[Dot]
+    segments: list[Line]
+    arrows: list[Arrow]
 
-    def __init__(self, inequalities, radius=0.1, ticks=4, **kwargs):
+    def __init__(
+        self, inequalities, radius=0.1, ticks=4, x_range=None, y_range=None,
+        **kwargs
+    ):
         super().__init__(**kwargs)
         self._inequalities = list(inequalities)
         self._radius = radius
@@ -20,12 +26,23 @@ class InequalityGraph(VGroup):
         self._objective_parameters = None
         self.objective_line = None
         self.lines = []
+        self.shades = []
         self.point = []
+        self.segments = []
+        self.arrows = []
         self.feasible_region = None
 
         points = [p for item in self._inequalities for p in item[:2]]
-        self._x_range = self._range([p[0] for p in points], ticks)
-        self._y_range = self._range([p[1] for p in points], ticks)
+        self._x_range = (
+            list(x_range)
+            if x_range is not None
+            else self._range([p[0] for p in points], ticks)
+        )
+        self._y_range = (
+            list(y_range)
+            if y_range is not None
+            else self._range([p[1] for p in points], ticks)
+        )
 
         self._axes = Axes(
             x_range=self._x_range,
@@ -89,6 +106,7 @@ class InequalityGraph(VGroup):
             fill_color=color,
             fill_opacity=0.2,
         )
+        self.shades.append(shade)
 
         segment = VGroup(shade, line)
         self.add(segment)
@@ -141,20 +159,28 @@ class InequalityGraph(VGroup):
 
         return Create(self.objective_line)
 
-    def animate_c(self, c, run_time=3):
-        """Return an animation moving the objective line."""
+    def animate_objective(self, a=None, b=None, c=None, run_time=3):
+        """Animate only the objective values supplied as non-None targets."""
         if self._objective_parameters is None:
             raise ValueError("Call create_objective first")
 
-        a, b, start, color = self._objective_parameters
+        start_a, start_b, start_c, color = self._objective_parameters
+        target_a = start_a if a is None else a
+        target_b = start_b if b is None else b
+        target_c = start_c if c is None else c
+
+        if a is None and b is None and c is None:
+            return AnimationGroup()
 
         def move(_, alpha):
-            now = interpolate(start, c, alpha)
+            now_a = interpolate(start_a, target_a, alpha)
+            now_b = interpolate(start_b, target_b, alpha)
+            now_c = interpolate(start_c, target_c, alpha)
             self.objective_line.become(
-                self._level_line(a, b, now, color).set_z_index(3)
+                self._level_line(now_a, now_b, now_c, color).set_z_index(3)
             )
 
-        self._objective_parameters[2] = c
+        self._objective_parameters[:3] = [target_a, target_b, target_c]
 
         return UpdateFromAlphaFunc(
             self.objective_line,
@@ -186,6 +212,46 @@ class InequalityGraph(VGroup):
             )
 
         return Create(dot)
+
+    def create_segment(self, start, end, color=WHITE, stroke_width=6):
+        """Return an animation drawing a segment between two graph points."""
+        segment = Line(
+            self._axes.c2p(*start),
+            self._axes.c2p(*end),
+            color=color,
+            stroke_width=stroke_width,
+        ).set_z_index(6)
+        self.segments.append(segment)
+        self.add(segment)
+        return Create(segment)
+
+    def create_arrow(
+        self, start, direction, scale=1, color=YELLOW, stroke_width=6
+    ):
+        """Return an animation drawing a direction arrow in graph coordinates."""
+        end = (
+            start[0] + direction[0] * scale,
+            start[1] + direction[1] * scale,
+        )
+        arrow = Arrow(
+            self._axes.c2p(*start),
+            self._axes.c2p(*end),
+            color=color,
+            stroke_width=stroke_width,
+        ).set_z_index(7)
+        self.arrows.append(arrow)
+        self.add(arrow)
+        return Create(arrow)
+
+    def highlight_segment(self, i):
+        """Return an animation highlighting a previously created segment."""
+        segment = self.segments[i]
+        return Indicate(
+            segment,
+            color=segment.color,
+            scale_factor=1.2,
+            run_time=1,
+        )
 
     @staticmethod
     def _range(points, ticks):

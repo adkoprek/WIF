@@ -16,3 +16,15 @@ class Example1Graph:
     OBJECTIVE_START = 1500
     OBJECTIVE_MAX = 4250
     OBJECTIVE_COLOR = EQUATION_COLORS[3]
+
+
+class InfeasibleGraph:
+    LINES = [
+        ((0, 2), (2, 0), "<="),
+        ((0, 5), (5, 0), ">="),
+    ]
+
+
+class UnboundedGraph:
+    LINES = [((0, 0), (5, 5), "<=")]
+    OBJECTIVE_DIRECTION = (3, 1)

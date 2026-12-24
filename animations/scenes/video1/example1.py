@@ -101,7 +101,10 @@ class Example1(Scene):
         ))
         self.wait(1)
 
-        tanim(self, self.graph.animate_c(Example1Graph.OBJECTIVE_MAX))
+        tanim(
+            self,
+            self.graph.animate_objective(c=Example1Graph.OBJECTIVE_MAX),
+        )
         self.wait(1)
 
     def show_solution_table(self):
