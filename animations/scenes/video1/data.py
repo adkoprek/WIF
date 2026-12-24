@@ -38,3 +38,10 @@ class InfeasibleGraph:
 class UnboundedGraph:
     LINES = [((0, 0), (5, 5), "<=")]
     OBJECTIVE_DIRECTION = (3, 1)
+
+class Example2Transport:
+    LEFT_NODES = ["L_1", "L_2"]
+    RIGHT_NODES = ["S_1", "S_2", "S_3"]
+    PRICES_L1 = [1.50, 3.20, 1.20]
+    PRICES_L2 = [2.30, 1.20, 2.10]
+
