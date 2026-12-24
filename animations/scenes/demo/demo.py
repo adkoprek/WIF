@@ -1,5 +1,6 @@
 from manim import *
 from matplotlib import colors
+from animations.utils.animations import tanim
 
 
 _CORDINATE_SYSTEM = {
@@ -37,7 +38,7 @@ class Demo(Scene):
         axes = self.draw_cordinate_system()
         self.wait(2)
 
-        self.play(Write(positivity_labels))
+        tanim(self, Write(positivity_labels))
         self.wait(2)
 
         constrains = self.draw_constraints(axes, constraint_labels)
@@ -51,10 +52,10 @@ class Demo(Scene):
 
         objective_line = self.construct_objective_line(axes)
         max_objective_line = self.construct_max_objective_line(axes)
-        self.play(Write(objective_label), Create(objective_line))
+        tanim(self, Write(objective_label), Create(objective_line))
         self.wait(2)
 
-        self.play(Transform(objective_line, max_objective_line), speed=4)
+        tanim(self, Transform(objective_line, max_objective_line), speed=4)
         self.wait(2)
 
         self.construct_max_label(axes)
@@ -115,7 +116,7 @@ class Demo(Scene):
             axis_config={"stroke_opacity": 0},
         ).shift(LEFT * 2.5 + UP * 0.2)
 
-        self.play(Create(grid), Create(axes))
+        tanim(self, Create(grid), Create(axes))
         return axes
 
     def draw_constraints(self, axes, constraint_labels):
@@ -142,7 +143,7 @@ class Demo(Scene):
             )
 
             constraints.add(region, line)
-            self.play(FadeIn(region), Create(line), Write(label))
+            tanim(self, FadeIn(region), Create(line), Write(label))
             self.wait(2)
 
         return constraints
@@ -160,11 +161,11 @@ class Demo(Scene):
             z_index=1
         )
 
-        self.play(FadeIn(polygon))
+        tanim(self, FadeIn(polygon))
         self.wait(2)
 
     def remove_constraains(self, constraints):
-        self.play(FadeOut(constraints))
+        tanim(self, FadeOut(constraints))
 
     def construct_objective_line(self, axes):
         line = axes.plot(
@@ -193,4 +194,4 @@ class Demo(Scene):
             "(2, 4)",
             color=YELLOW
         ).scale(0.8).next_to(point, UR)
-        self.play(Create(point), Write(label))
+        tanim(self, Create(point), Write(label))

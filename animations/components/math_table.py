@@ -8,6 +8,9 @@ class MathTable(VGroup):
     Rows and columns are counted from 0.
     """
 
+    cells: list[list[Mobject]]
+    rows: list[VGroup]
+
     def __init__(self, entries, font_size=32, h_pad=0.6, row_height=0.65,
                  line_color=BLUE, stroke_width=2, **kwargs):
         super().__init__(**kwargs)
@@ -43,7 +46,7 @@ class MathTable(VGroup):
             self.rows.append(group)
             self.add(group)
 
-        self.next_row = 0
+        self._next_row = 0
 
     @staticmethod
     def _cell(entry, font_size):
@@ -69,7 +72,7 @@ class MathTable(VGroup):
         return AnimationGroup(Create(lines), *visible)
 
     def create_next_row(self):
-        if self.next_row >= len(self.rows):
+        if self._next_row >= len(self.rows):
             raise IndexError("All rows are already shown")
-        self.next_row += 1
-        return self.create_row(self.next_row - 1)
+        self._next_row += 1
+        return self.create_row(self._next_row - 1)

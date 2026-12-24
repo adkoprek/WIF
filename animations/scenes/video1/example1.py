@@ -5,6 +5,8 @@ from animations.config import *
 from animations.components.title import Title
 from animations.components.InequalityGraph import InequalityGraph
 from animations.components.math_table import MathTable
+from animations.scenes.video1.data import Example1Graph
+from animations.utils.animations import tanim
 
 
 COLUMN_COLORS = {
@@ -13,116 +15,146 @@ COLUMN_COLORS = {
     3: C3
 }
 
-EQUATION_COLORS = [C1, C2, C3, C4]
-
-LINES = [
-    ((0, 200), (200, 0), "<="),
-    ((0, 300), (150, 0), "<="),
-    ((0, 150), (300, 50), "<=")
-]
-
-CORNERS = [(0, 0), (150, 0), (100, 100), (75, 125), (0, 150)]
-
-
 class Example1(Scene):
     def construct(self):
-        title = Title("Daten der Textilfirma")
-        con_table = self.create_con_table()
-        x = self.create_variable("x", con_table.get_cell(0, 1))
-        y = self.create_variable("y", con_table.get_cell(0, 2))
-        eqs = VGroup()
-        graph = InequalityGraph(LINES).to_edge(RIGHT, buff=0.8)
-        sol_table = self.create_sol_table()
+        self.title = Title("Daten der Textilfirma")
+        self.con_table = self.create_con_table()
+        self.x = self.create_variable("x", self.con_table.get_cell(0, 1))
+        self.y = self.create_variable("y", self.con_table.get_cell(0, 2))
+        self.eqs = VGroup()
+        self.graph = InequalityGraph(
+            Example1Graph.LINES
+        ).to_edge(RIGHT, buff=0.8)
+        self.sol_table = self.create_sol_table()
 
-        self.add(title)
+        self.add(self.title)
+        self.create_constraint_table()
+        self.create_equations()
+        self.show_graph()
+        self.show_solution_table()
 
+    def create_constraint_table(self):
         for _ in range(5):
             self.wait(1)
-            self.play(con_table.create_next_row())
+            tanim(self, self.con_table.create_next_row())
 
         self.wait(1)
-        self.play(Write(x), Write(y))
+        tanim(self, Write(self.x), Write(self.y))
         self.wait(1)
 
+    def create_equations(self):
         for i in range(1, 4):
-            eqs.add(self.morph_into_constraint(
-                con_table.get_cell(i, 1),
-                con_table.get_cell(i, 2),
-                con_table.get_cell(i, 3),
-                con_table
+            self.eqs.add(self.morph_into_constraint(
+                self.con_table.get_cell(i, 1),
+                self.con_table.get_cell(i, 2),
+                self.con_table.get_cell(i, 3),
+                self.con_table
             ))
             self.wait(1)
 
-        eqs.add(self.morph_into_objective(
-            con_table.get_cell(4, 1),
-            con_table.get_cell(4, 2),
-            con_table
+        self.eqs.add(self.morph_into_objective(
+            self.con_table.get_cell(4, 1),
+            self.con_table.get_cell(4, 2),
+            self.con_table
         ))
-
         self.wait(1)
 
-        self.play(
-            FadeOut(title),
-            FadeOut(con_table),
-            FadeOut(x),
-            FadeOut(y)
+    def show_graph(self):
+        tanim(
+            self,
+            FadeOut(self.title),
+            FadeOut(self.con_table),
+            FadeOut(self.x),
+            FadeOut(self.y)
         )
-        self.play(eqs.animate.to_edge(LEFT, buff=1))
+        tanim(self, self.eqs.animate.to_edge(LEFT, buff=1))
         self.wait(1)
 
-        self.play(*[
+        tanim(self, *[
             eq.animate.set_color(color)
-            for eq, color in zip(eqs, EQUATION_COLORS)
+            for eq, color in zip(self.eqs, Example1Graph.EQUATION_COLORS)
         ])
         self.wait(1)
 
-        self.play(Create(graph.axes), Create(graph.labels))
+        tanim(self, self.graph.create_coordinate_system())
+        self.wait(1)
 
-        for i in range(len(LINES)):
+        for i in range(len(Example1Graph.LINES)):
+            tanim(
+                self,
+                self.graph.create_next_line(
+                    Example1Graph.EQUATION_COLORS[i]
+                ),
+            )
             self.wait(1)
-            self.play(graph.add_next_line(EQUATION_COLORS[i]))
 
-        self.wait(1)
-        self.play(graph.highlight_feasible_region(CORNERS))
+        tanim(
+            self,
+            self.graph.create_feasible_region(Example1Graph.CORNERS),
+        )
         self.wait(1)
 
-        self.play(graph.add_objective(
-            15, 25, 1500, color=EQUATION_COLORS[3]
+        tanim(self, self.graph.create_objective(
+            *Example1Graph.OBJECTIVE_COEFFICIENTS,
+            Example1Graph.OBJECTIVE_START,
+            color=Example1Graph.OBJECTIVE_COLOR,
         ))
         self.wait(1)
 
-        self.play(graph.animate_c(4250))
+        tanim(self, self.graph.animate_c(Example1Graph.OBJECTIVE_MAX))
         self.wait(1)
 
-        self.play(FadeOut(eqs))
-        self.play(graph.animate.to_edge(LEFT, buff=1))
+    def show_solution_table(self):
+        tanim(self, FadeOut(self.eqs))
+        tanim(self, self.graph.animate.to_edge(LEFT, buff=1))
         self.wait(1)
 
-        self.play(sol_table.create_next_row())
+        tanim(self, self.sol_table.create_next_row())
         self.wait(1)
 
-        d1, ad1 = graph.construct_point((0, 0), scale_factor=1.5)
-        self.play(ad1, sol_table.create_next_row())
+        ad1 = self.graph.create_point(
+            Example1Graph.CORNERS[0],
+            scale_factor=1.5,
+        )
+        d1 = self.graph.point[-1]
+        tanim(self, ad1, self.sol_table.create_next_row())
         self.wait(1)
 
-        d2, ad2 = graph.construct_point((150, 0), scale_factor=1.5)
-        self.play(ad2, sol_table.create_next_row())
+        ad2 = self.graph.create_point(
+            Example1Graph.CORNERS[1],
+            scale_factor=1.5,
+        )
+        d2 = self.graph.point[-1]
+        tanim(self, ad2, self.sol_table.create_next_row())
         self.wait(1)
 
-        d3, ad3 = graph.construct_point((0, 150), scale_factor=1.5)
-        self.play(ad3, sol_table.create_next_row())
+        ad3 = self.graph.create_point(
+            Example1Graph.CORNERS[4],
+            scale_factor=1.5,
+        )
+        d3 = self.graph.point[-1]
+        tanim(self, ad3, self.sol_table.create_next_row())
         self.wait(1)
 
-        d4, ad4 = graph.construct_point((100, 100), scale_factor=1.5)
-        self.play(ad4, sol_table.create_next_row())
+        ad4 = self.graph.create_point(
+            Example1Graph.CORNERS[2],
+            scale_factor=1.5,
+        )
+        d4 = self.graph.point[-1]
+        tanim(self, ad4, self.sol_table.create_next_row())
         self.wait(1)
 
-        d5, ad5 = graph.construct_point((75, 125), scale_factor=1.5)
-        self.play(ad5, sol_table.create_next_row())
+        ad5 = self.graph.create_point(
+            Example1Graph.CORNERS[3],
+            scale_factor=1.5,
+        )
+        d5 = self.graph.point[-1]
+        tanim(self, ad5, self.sol_table.create_next_row())
         self.wait(1)
 
-        self.play(
-            sol_table.get_row(5).animate.set_stroke(width=2),
+        tanim(
+            self,
+            self.sol_table.get_row(5).animate.set_stroke(width=2),
             FadeOut(d1),
             FadeOut(d2),
             FadeOut(d3),
@@ -130,30 +162,21 @@ class Example1(Scene):
         )
         self.wait(1)
 
-        self.play(graph.highlight_line(0))
+        tanim(self, self.graph.highlight_line(0))
         self.wait(1)
 
-        self.play(graph.highlight_line(2))
+        tanim(self, self.graph.highlight_line(2))
         self.wait(1)
 
-        self.play(graph.highlight_line(1))
+        tanim(self, self.graph.highlight_line(1))
         self.wait(1)
 
-        self.play(FadeOut(sol_table))
+        tanim(self, FadeOut(self.sol_table), FadeOut(d5))
         self.wait(1)
 
-        self.play(ad1, ad2, ad3, ad4, ad5)
-        self.wait(1)
-
-        theorem = self.create_theorem()
-        self.play(Create(theorem))
-        self.wait(1)
-
-        min_max_theorem = self.create_min_max_theorem(theorem)
-        self.play(Create(min_max_theorem))
-        self.wait(1)
-
-        self.play(FadeOut(theorem), FadeOut(min_max_theorem), FadeOut(graph), FadeOut(d1), FadeOut(d2), FadeOut(d3), FadeOut(d4), FadeOut(d5))
+    def fade_out_graph(self):
+        d5 = self.graph.point[-1]
+        tanim(self, FadeOut(self.graph), FadeOut(d5))
         self.wait(1)
 
     def create_con_table(self):
@@ -207,14 +230,15 @@ class Example1(Scene):
         constraint[3:5].set_color(a2.get_color())
         constraint[6].set_color(b1.get_color())
 
-        self.play(
+        tanim(
+            self,
             TransformFromCopy(a1, constraint[0]),
             TransformFromCopy(a2, constraint[3]),
             TransformFromCopy(b1, constraint[6]),
             run_time=1.5
         )
 
-        self.play(*[
+        tanim(self, *[
             FadeIn(constraint[i]) for i in (1, 2, 4, 5)
         ])
 
@@ -233,26 +257,16 @@ class Example1(Scene):
         objective[1:3].set_color(c1.get_color())
         objective[4:6].set_color(c2.get_color())
 
-        self.play(
+        tanim(
+            self,
             TransformFromCopy(c1, objective[1]),
             TransformFromCopy(c2, objective[4]),
             run_time=1.5
         )
 
-        self.play(*[
+        tanim(self, *[
             FadeIn(objective[i]) for i in (0, 2, 3, 5)
         ])
 
         return objective
 
-    def create_theorem(self):
-        return MathTex(
-            r"\text{Existiert eine optimale Lösung } \\ \implies \text{ befindet sich in einer Ecke}",
-            font_size=36
-        ).to_edge(RIGHT, buff=2).to_edge(UP, buff=1)
-
-    def create_min_max_theorem(self, anchor):
-        return MathTex(
-            r"\min f = - \max -f",
-            font_size=36
-        ).next_to(anchor, DOWN, buff=1)

@@ -5,6 +5,7 @@ from animations.components.title import Title
 from animations.components.slider import Slider
 from animations.components.timeline import Timeline
 from animations.components.icons import (FactoryIcon, TruckIcon, FoodIcon, EmployeesIcon, CharProduct)
+from animations.utils.animations import tanim
 
 
 slider_keyframes = [
@@ -28,27 +29,28 @@ class Intro(Scene):
         timeline = Timeline(events, color=ACCENT)
         title = Title("Lineare Optimierung")
 
-        self.play(LaggedStart(*[Create(icon) for icon in icons], lag_ratio=1.5))
+        tanim(self, LaggedStart(*[Create(icon) for icon in icons], lag_ratio=1.5))
         self.wait(1)
-        self.play(FadeOut(icons[1:4]))
+        tanim(self, FadeOut(icons[1:4]))
         self.wait(1)
-        self.play(*[Create(product) for product in products])
+        tanim(self, *[Create(product) for product in products])
         self.wait(1)
-        self.play(*[Create(slider) for slider in sliders])
+        tanim(self, *[Create(slider) for slider in sliders])
         self.wait(1)
-        self.play(
+        tanim(
+            self,
             sliders[0].animate_keyframes(slider_keyframes[0]),
             sliders[1].animate_keyframes(slider_keyframes[1]),
             sliders[2].animate_keyframes(slider_keyframes[2]),
             run_time=2,
         )
         self.wait(1)
-        self.play(FadeOut(icons[0]), FadeOut(sliders), FadeOut(products))
+        tanim(self, FadeOut(icons[0]), FadeOut(sliders), FadeOut(products))
         self.wait(1)
         for _ in range(len(events)):
-            self.play(timeline.show_next())
+            tanim(self, timeline.show_next())
             self.wait(1)
-        self.play(Create(title))
+        tanim(self, Create(title))
         self.wait(1)
 
     def construct_iconts(self):

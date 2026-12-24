@@ -2,10 +2,15 @@ from manim import *
 
 from animations.config import *
 from animations.components.title import Title
+from animations.utils.animations import tanim
 
 
 class Card(VGroup):
     """A titled, outlined card containing a Manim object."""
+
+    box: RoundedRectangle
+    title: Text
+    content: Mobject
 
     def __init__(
         self,
@@ -28,14 +33,15 @@ class Card(VGroup):
             stroke_width=stroke_width,
         )
         self.title = Text(title, font_size=title_font_size)
+        self.content = content
 
         title_width = width - 0.3
         if self.title.width > title_width:
             self.title.scale_to_fit_width(title_width)
 
         self.title.move_to(self.box).shift(UP * 0.5)
-        content.move_to(self.box).shift(DOWN * 0.4)
-        self.add(self.box, self.title, content)
+        self.content.move_to(self.box).shift(DOWN * 0.4)
+        self.add(self.box, self.title, self.content)
 
 
 class Bausteine(Scene):
@@ -52,13 +58,13 @@ class Bausteine(Scene):
 
 
         self.add(title)
-        self.play(LaggedStart(*[FadeIn(c) for c in cards], lag_ratio=1.5))
+        tanim(self, LaggedStart(*[FadeIn(c) for c in cards], lag_ratio=1.5))
         self.wait(1)
-        self.play(FadeOut(cards), Transform(title, title2))
+        tanim(self, FadeOut(cards), Transform(title, title2))
         self.wait(1)
-        self.play(Create(term_x), Create(term_xx))
+        tanim(self, Create(term_x), Create(term_xx))
         self.wait(1)
-        self.play(Create(term_c))
+        tanim(self, Create(term_c))
         self.wait(1)
 
         return
@@ -90,7 +96,7 @@ class Bausteine(Scene):
             ("", "aₘ₁x₁ + … + aₘₙxₙ ≤ bₘ"),
             ("Nichtnegativität", "x₁, …, xₙ ≥ 0"),
         ]
-        self.play(Write(Title("Die allgemeine Form")))
+        tanim(self, Write(Title("Die allgemeine Form")))
         for i, (name, formula) in enumerate(rows):
             y = 1.5 - i * 0.9
             label = Text(name or " ", font_size=26, color=ACCENT    )
@@ -98,10 +104,10 @@ class Bausteine(Scene):
             term = Text(formula, font_size=32)
             term.move_to([-1.8, y, 0], aligned_edge=LEFT)
             if name:
-                self.play(FadeIn(label), Write(term), run_time=1.5)
+                tanim(self, FadeIn(label), Write(term), run_time=1.5)
                 self.wait(1.5)
             else:
-                self.play(Write(term), run_time=0.8)
+                tanim(self, Write(term), run_time=0.8)
         self.wait(2)
         self.clear_all()
  
@@ -116,17 +122,17 @@ class Bausteine(Scene):
         point_label = Text("zulässig", font_size=28, color=ACCENT)
         point_label.next_to(point, RIGHT)
  
-        self.play(Write(Title("Zulässig und optimal")))
-        self.play(FadeIn(point, scale=2), FadeIn(point_label))
+        tanim(self, Write(Title("Zulässig und optimal")))
+        tanim(self, FadeIn(point, scale=2), FadeIn(point_label))
         self.wait(3)
-        self.play(Create(region), run_time=2)
-        self.play(FadeIn(region_label))
+        tanim(self, Create(region), run_time=2)
+        tanim(self, FadeIn(region_label))
         self.wait(3)
-        self.play(FadeOut(point_label))
-        self.play(point.animate.move_to(corners[3]), run_time=2)
+        tanim(self, FadeOut(point_label))
+        tanim(self, point.animate.move_to(corners[3]), run_time=2)
         best = Text("optimale Lösung", font_size=28, color=YELLOW)
         best.next_to(point, RIGHT, buff=0.4)
-        self.play(point.animate.set_color(YELLOW), FadeIn(best))
-        self.play(Indicate(point, scale_factor=2, color=YELLOW))
+        tanim(self, point.animate.set_color(YELLOW), FadeIn(best))
+        tanim(self, Indicate(point, scale_factor=2, color=YELLOW))
         self.wait(3)
  

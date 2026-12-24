@@ -4,6 +4,11 @@ from manim import *
 class Slider(VGroup):
     """A labeled slider whose knob and progress track follow a numeric value."""
 
+    track: Line
+    progress: Line
+    knob: Circle
+    label: Text
+
     def __init__(
         self,
         label="Value",
@@ -20,8 +25,7 @@ class Slider(VGroup):
     ):
         super().__init__(**kwargs)
         self.min_value, self.max_value = min_value, max_value
-        self.font_size = font_size
-        self.tracker = ValueTracker(value)
+        self._tracker = ValueTracker(value)
 
         self.track = Line(
             ORIGIN, RIGHT * length, color=GREY_D, stroke_width=stroke_width
@@ -48,18 +52,18 @@ class Slider(VGroup):
     def get_value(self):
         """Return the tracker's value clamped to the slider's range."""
         return float(
-            np.clip(self.tracker.get_value(), self.min_value, self.max_value)
+            np.clip(self._tracker.get_value(), self.min_value, self.max_value)
         )
 
     def set_value(self, value):
         """Set the value immediately and refresh the slider."""
-        self.tracker.set_value(value)
+        self._tracker.set_value(value)
         self.update()
         return self
 
     def animate_to(self, value):
         """Return a Manim animation that moves the slider to a value."""
-        return self.tracker.animate.set_value(value)
+        return self._tracker.animate.set_value(value)
 
     def animate_keyframes(self, keyframes):
         """Animate through (normalized_time, value) keyframes with easing.
@@ -91,7 +95,7 @@ class Slider(VGroup):
             tracker.set_value(keyframes[-1][1])
 
         return UpdateFromAlphaFunc(
-            self.tracker,
+            self._tracker,
             update_value,
             rate_func=linear,
         )

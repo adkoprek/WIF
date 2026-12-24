@@ -1,10 +1,13 @@
 from manim import *
 
 from animations.components.line_text import LineText
+from animations.utils.animations import tanim
 
 
 class Timeline(VGroup):
     """Timeline that reveals event markers and labels one at a time."""
+
+    steps: list[VGroup]
 
     def __init__(
         self,
@@ -20,7 +23,7 @@ class Timeline(VGroup):
         n = len(events)
         spacing = length / max(n - 1, 1)
         self.steps = []
-        self.current = 0
+        self._current = 0
 
         for i, (date, title) in enumerate(events):
             x = -length / 2 + i * spacing if n > 1 else 0
@@ -59,15 +62,14 @@ class Timeline(VGroup):
             self.add(step)
 
     def show_next(self):
-        if self.current >= len(self.steps):
+        if self._current >= len(self.steps):
             raise IndexError("All events are already shown")
-        line, dot, stem, text = self.steps[self.current]
-        self.current += 1
+        line, dot, stem, text = self.steps[self._current]
+        self._current += 1
         anims = [Create(line[0])] if len(line) else []
         anims.extend([Create(dot), Create(stem), FadeIn(text)])
         return LaggedStart(*anims, lag_ratio=0.5)
 
     def play_all(self, scene, run_time=1.2, pause=0.5):
-        while self.current < len(self.steps):
-            scene.play(self.show_next(), run_time=run_time)
-            scene.wait(pause)
+        while self._current < len(self.steps):
+            tanim(scene, self.show_next(), wait_time=pause, run_time=run_time)
