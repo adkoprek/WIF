@@ -3,7 +3,7 @@ from manim import *
 
 from animations.config import *
 from animations.components.title import Title
-from animations.components.InequalityGraph import InequalityGraph
+from animations.components.inequality_graph import InequalityGraph
 from animations.components.math_table import MathTable
 from animations.scenes.video1.data import Example1Graph
 from animations.utils.animations import tanim
@@ -90,7 +90,7 @@ class Example1(Scene):
 
         tanim(
             self,
-            self.graph.create_feasible_region(Example1Graph.CORNERS),
+            self.graph.highlight_feasible_region(Example1Graph.CORNERS),
         )
         self.wait(1)
 

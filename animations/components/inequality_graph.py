@@ -1,75 +1,47 @@
 
 from manim import *
 
+from animations.components.graph import Graph
 from animations.components.fade_out_remove import FadeOutRemove
 
 
-class InequalityGraph(VGroup):
+class InequalityGraph(Graph):
     """Graph for visualizing linear inequalities and their feasible region."""
 
     lines: list[VMobject]
     objective_line: VMobject | None
     shades: list[Polygon]
     feasible_region: Polygon | None
-    point: list[Dot]
-    segments: list[Line]
-    arrows: list[Arrow]
 
     def __init__(
         self, inequalities, radius=0.1, ticks=4, x_range=None, y_range=None,
         **kwargs
     ):
-        super().__init__(**kwargs)
         self._inequalities = list(inequalities)
         self._radius = radius
         self._next_index = 0
         self._objective_parameters = None
-        self.objective_line = None
-        self.lines = []
-        self.shades = []
-        self.point = []
-        self.segments = []
-        self.arrows = []
-        self.feasible_region = None
 
         points = [p for item in self._inequalities for p in item[:2]]
-        self._x_range = (
+        graph_x_range = (
             list(x_range)
             if x_range is not None
             else self._range([p[0] for p in points], ticks)
         )
-        self._y_range = (
+        graph_y_range = (
             list(y_range)
             if y_range is not None
             else self._range([p[1] for p in points], ticks)
         )
-
-        self._axes = Axes(
-            x_range=self._x_range,
-            y_range=self._y_range,
-            x_length=6.5,
-            y_length=5.8,
-            tips=False,
-            axis_config={"include_numbers": True, "font_size": 24},
+        super().__init__(
+            x_range=graph_x_range,
+            y_range=graph_y_range,
+            **kwargs,
         )
-
-        self._x_label = MathTex("x")
-        self._x_label.next_to(self._axes.x_axis.get_right(), RIGHT, buff=0.25)
-        self._x_label.shift(self._x_label.height / 2 * UP)
-
-        self._y_label = MathTex("y")
-        self._y_label.next_to(self._axes.y_axis.get_top(), UP, buff=0.25)
-        self._y_label.shift(self._y_label.width * RIGHT)
-
-        self._labels = VGroup(self._x_label, self._y_label)
-        self.add(self._axes, self._labels)
-
-    def create_coordinate_system(self):
-        """Return the animation for drawing the axes and their labels."""
-        return AnimationGroup(
-            Create(self._axes),
-            Create(self._labels),
-        )
+        self.objective_line = None
+        self.lines = []
+        self.shades = []
+        self.feasible_region = None
 
     def create_next_line(self, color=WHITE):
         """Return the animation for drawing the next inequality."""
@@ -135,20 +107,13 @@ class InequalityGraph(VGroup):
                 run_time=1,
             )
 
-    def create_feasible_region(
+    def highlight_feasible_region(
         self, vertices, color=WHITE, opacity=0.4
     ):
         """Return an animation highlighting the feasible polygon."""
-        self.feasible_region = Polygon(
-            *[self._axes.c2p(*p) for p in vertices],
-            stroke_color=color,
-            stroke_width=4,
-            fill_color=color,
-            fill_opacity=opacity,
-        ).set_z_index(4)
-
-        self.add(self.feasible_region)
-        return FadeIn(self.feasible_region, run_time=1)
+        animation = self.highlight_shape(vertices, color, opacity)
+        self.feasible_region = self.shapes[-1]
+        return animation
 
     def create_objective(self, a, b, c=0, color=RED):
         """Return an animation drawing the objective function."""
@@ -188,75 +153,6 @@ class InequalityGraph(VGroup):
             run_time=run_time,
             rate_func=linear,
         )
-
-    def create_point(self, point, color=WHITE, radius=0.15, scale_factor=1):
-        """Return an animation highlighting a point with a brief pulse."""
-        dot = Dot(
-            self._axes.c2p(*point),
-            color=color,
-            radius=radius,
-        ).set_z_index(5)
-        self.point.append(dot)
-
-        if scale_factor != 1:
-            base_dot = dot.copy()
-
-            def pulse(mobject, alpha):
-                progress = 2 * alpha if alpha <= 0.5 else 2 * (1 - alpha)
-                factor = 1 + (scale_factor - 1) * progress
-                mobject.become(base_dot.copy().scale(factor))
-
-            return Succession(
-                Create(dot),
-                UpdateFromAlphaFunc(dot, pulse, run_time=2),
-            )
-
-        return Create(dot)
-
-    def create_segment(self, start, end, color=WHITE, stroke_width=6):
-        """Return an animation drawing a segment between two graph points."""
-        segment = Line(
-            self._axes.c2p(*start),
-            self._axes.c2p(*end),
-            color=color,
-            stroke_width=stroke_width,
-        ).set_z_index(6)
-        self.segments.append(segment)
-        self.add(segment)
-        return Create(segment)
-
-    def create_arrow(
-        self, start, direction, scale=1, color=YELLOW, stroke_width=6
-    ):
-        """Return an animation drawing a direction arrow in graph coordinates."""
-        end = (
-            start[0] + direction[0] * scale,
-            start[1] + direction[1] * scale,
-        )
-        arrow = Arrow(
-            self._axes.c2p(*start),
-            self._axes.c2p(*end),
-            color=color,
-            stroke_width=stroke_width,
-        ).set_z_index(7)
-        self.arrows.append(arrow)
-        self.add(arrow)
-        return Create(arrow)
-
-    def highlight_segment(self, i):
-        """Return an animation highlighting a previously created segment."""
-        segment = self.segments[i]
-        return Indicate(
-            segment,
-            color=segment.color,
-            scale_factor=1.2,
-            run_time=1,
-        )
-
-    @staticmethod
-    def _range(points, ticks):
-        maxp = max(points)
-        return [0, maxp, round(maxp / (ticks - 1))]
 
     def _level_line(self, a, b, c, color):
         """The part of a*x + b*y = c lying inside the axes."""

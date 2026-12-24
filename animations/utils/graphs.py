@@ -1,6 +1,6 @@
 from manim import WHITE
 
-from animations.components.InequalityGraph import InequalityGraph
+from animations.components.inequality_graph import InequalityGraph
 
 
 def build_static_graph(
@@ -30,7 +30,7 @@ def build_static_graph(
         graph.create_next_line(color)
 
     if feasible_vertices is not None:
-        graph.create_feasible_region(feasible_vertices)
+        graph.highlight_feasible_region(feasible_vertices)
     if objective is not None:
         a, b, c, color = objective
         graph.create_objective(a, b, c, color=color)
