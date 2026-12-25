@@ -44,4 +44,19 @@ class Example2Transport:
     RIGHT_NODES = ["S_1", "S_2", "S_3"]
     PRICES_L1 = [1.50, 3.20, 1.20]
     PRICES_L2 = [2.30, 1.20, 2.10]
+    EQUATION_COLORS = [C1, C2, C3, C4]
 
+    LINES = [
+        ((100, 0), (100, 400), "<="),
+        ((0, 300), (100, 300), "<="),
+        ((0, 400), (100, 300), "<="),
+        ((0, 150), (100, 50), ">="),
+    ]
+
+    CORNERS = [(0, 150), (100, 50), (100, 300), (0, 300), (0, 150)]
+
+    OBJECTIVE_COEFFICIENTS = (0.1, 2.9)
+    OBJECTIVE_CONSTANT = 755
+    OBJECTIVE_START = 1500
+    OBJECTIVE_MIN = 910
+    OPTIMUM = (100, 50)

@@ -43,7 +43,7 @@ class InequalityGraph(Graph):
         self.shades = []
         self.feasible_region = None
 
-    def create_next_line(self, color=WHITE):
+    def create_next_line(self, color=WHITE, temp_shadow=False):
         """Return the animation for drawing the next inequality."""
         if self._next_index >= len(self._inequalities):
             return AnimationGroup()
@@ -83,6 +83,9 @@ class InequalityGraph(Graph):
         segment = VGroup(shade, line)
         self.add(segment)
 
+        target = shade.get_fill_opacity()
+        shade.set_fill(opacity=0)  # must happen before play() adds it to the scene
+
         return Succession(
             AnimationGroup(
                 Create(d1),
@@ -93,7 +96,19 @@ class InequalityGraph(Graph):
             AnimationGroup(
                 FadeOutRemove(d1, self),
                 FadeOutRemove(d2, self),
-                FadeIn(shade),
+                UpdateFromAlphaFunc(
+                    shade, lambda m, a: m.set_fill(opacity=a * target)
+                ),
+            ),
+            *(
+                [
+                    Wait(0.5),
+                    UpdateFromAlphaFunc(
+                        shade, lambda m, a: m.set_fill(opacity=(1 - a) * target)
+                    ),
+                ]
+                if temp_shadow
+                else []
             ),
         )
 
