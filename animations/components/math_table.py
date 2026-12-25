@@ -81,7 +81,7 @@ class MathTable(VGroup):
         cell = self.cells[row][column]
         cell_key = (row, column)
         if isinstance(cell, VectorizedPoint) or cell_key in self._created_cells:
-            return AnimationGroup()
+            return Wait(0)
         self._created_cells.add(cell_key)
         return Write(cell)
 
@@ -109,7 +109,7 @@ class MathTable(VGroup):
             self._created_rows.add(row)
             animations.append(Create(lines))
         animations.extend(self.create_cell(row, column) for column in columns)
-        return AnimationGroup(*animations)
+        return AnimationGroup(*animations) if animations else Wait(0)
 
     def create_next_row(self, range=None):
         if self._next_row >= len(self.rows):
